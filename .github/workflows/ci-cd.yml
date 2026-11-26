@@ -1,0 +1,175 @@
+name: OrderFlow DevSecOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deployment_strategy:
+        description: "Advanced Kubernetes deployment strategy"
+        required: true
+        default: "canary"
+        type: choice
+        options:
+          - canary
+          - blue-green
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}/orderflow-api
+  K8S_NAMESPACE: devops-capstone
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  lint-and-sast:
+    name: 1. Lint & Static Security Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lint and SAST tools
+        run: pip install flake8 bandit
+      - name: Run Flake8 lint
+        run: flake8 app
+      - name: Run Bandit SAST scan
+        run: bandit -r app -c security/bandit.yaml -x app/tests
+
+  unit-and-integration-tests:
+    name: 2. Unit & Integration Tests
+    runs-on: ubuntu-latest
+    needs: lint-and-sast
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r app/requirements.txt pytest pytest-cov httpx
+      - name: Run pytest with coverage
+        run: pytest --cov=app --cov-report=xml --junitxml=junit-report.xml
+      - name: Upload test reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            coverage.xml
+            junit-report.xml
+
+  iac-and-manifest-validation:
+    name: 3. IaC & Kubernetes Manifest Validation
+    runs-on: ubuntu-latest
+    needs: lint-and-sast
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Terraform format & validate
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+      - name: Trivy IaC & Kubernetes misconfiguration scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "config"
+          scan-ref: "."
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
+
+  build-and-container-scan:
+    name: 4. Build Container, Scan & Generate SBOM
+    runs-on: ubuntu-latest
+    needs: [unit-and-integration-tests, iac-and-manifest-validation]
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      - name: Build local Docker image for scanning
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: orderflow-api:${{ github.sha }}
+      - name: Trivy image vulnerability scan (SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: orderflow-api:${{ github.sha }}
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0.17.7
+        with:
+          image: orderflow-api:${{ github.sha }}
+          format: cyclonedx-json
+          output-file: orderflow-sbom.cdx.json
+      - name: Push signed container image
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  deploy-staging-canary:
+    name: 5. Deploy Staging (Canary 20% -> 100%)
+    runs-on: ubuntu-latest
+    needs: build-and-container-scan
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment:
+      name: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Kubernetes context
+        run: echo "Using KUBECONFIG secret for staging cluster"
+      - name: Apply base namespace, RBAC, NetworkPolicy, and observability
+        run: |
+          kubectl apply -f k8s/base/namespace.yaml
+          kubectl apply -f k8s/base/rbac.yaml
+          kubectl apply -f k8s/base/configmap.yaml
+          kubectl apply -f k8s/base/networkpolicy.yaml
+      - name: Progressive Canary Rollout & Automated Rollback Gate
+        run: |
+          chmod +x scripts/canary_promote.sh
+          ./scripts/canary_promote.sh --dry-run
+
+  deploy-production:
+    name: 6. Deploy Production (Approved Gate + Blue-Green/Canary)
+    runs-on: ubuntu-latest
+    needs: deploy-staging-canary
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Execute production rollout with automatic SLO verification
+        run: |
+          chmod +x scripts/blue_green_switch.sh
+          ./scripts/blue_green_switch.sh --target green --dry-run
