@@ -1,0 +1,35 @@
+---
+- name: Harden Kubernetes Worker Nodes & Configure Backup Cron
+  hosts: k8s_nodes
+  become: true
+  tasks:
+    - name: Ensure UFW firewall is enabled with required cluster ports
+      ansible.builtin.ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+    - name: Allow SSH and Kubelet API
+      ansible.builtin.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - "22"
+        - "10250"
+
+    - name: Disable SSH password authentication and root login
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+      loop:
+        - { regexp: '^#?PasswordAuthentication', line: 'PasswordAuthentication no' }
+        - { regexp: '^#?PermitRootLogin', line: 'PermitRootLogin no' }
+
+    - name: Schedule nightly Kubernetes manifest & state backup for disaster recovery
+      ansible.builtin.cron:
+        name: "OrderFlow K8s DR snapshot"
+        hour: "2"
+        minute: "0"
+        job: "kubectl get all,cm,pdb,networkpolicy -n devops-capstone -o yaml > /var/backups/orderflow-k8s-$(date +\\%F).yaml"

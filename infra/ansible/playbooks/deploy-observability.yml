@@ -1,0 +1,26 @@
+---
+- name: Deploy Observability Stack (Prometheus, Loki, Grafana)
+  hosts: observability
+  become: true
+  tasks:
+    - name: Create observability configuration directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /opt/orderflow/prometheus
+        - /opt/orderflow/loki
+        - /opt/orderflow/grafana
+
+    - name: Copy Prometheus configuration
+      ansible.builtin.copy:
+        src: ../../../observability/prometheus/prometheus.yml
+        dest: /opt/orderflow/prometheus/prometheus.yml
+        mode: "0644"
+
+    - name: Copy Prometheus alert rules
+      ansible.builtin.copy:
+        src: ../../../observability/prometheus/alert_rules.yml
+        dest: /opt/orderflow/prometheus/alert_rules.yml
+        mode: "0644"
