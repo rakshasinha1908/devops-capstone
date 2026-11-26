@@ -1,0 +1,12 @@
+.git
+.github
+__pycache__
+*.pyc
+*.pyo
+*.db
+.pytest_cache
+infra
+k8s
+docs
+sample_data
+*.pdf
