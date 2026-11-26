@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["app/tests"]
+addopts = "-v --tb=short"
+
+[tool.flake8]
+max-line-length = 110
+exclude = [".git", "__pycache__", ".venv", "infra"]
