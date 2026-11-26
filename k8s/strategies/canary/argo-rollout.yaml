@@ -53,7 +53,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: orderflow-api
-          image: ghcr.io/orderflow/orderflow-api:1.1.0
+          image: ghcr.io/rohitraj1106/orderflow-api:1.1.0
           ports:
             - containerPort: 8000
           securityContext:

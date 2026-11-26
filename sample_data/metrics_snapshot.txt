@@ -1,7 +1,7 @@
 # HELP python_gc_objects_collected_total Objects collected during gc
 # TYPE python_gc_objects_collected_total counter
-python_gc_objects_collected_total{generation="0"} 16377.0
-python_gc_objects_collected_total{generation="1"} 1950.0
+python_gc_objects_collected_total{generation="0"} 16393.0
+python_gc_objects_collected_total{generation="1"} 1959.0
 python_gc_objects_collected_total{generation="2"} 20.0
 # HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
 # TYPE python_gc_objects_uncollectable_total counter
@@ -23,20 +23,20 @@ orderflow_http_requests_total{endpoint="/api/v1/orders/{order_id}/status",method
 orderflow_http_requests_total{endpoint="/api/v1/orders",method="GET",status="200",track="stable"} 87.0
 orderflow_http_requests_total{endpoint="/healthz",method="GET",status="200",track="canary"} 27.0
 orderflow_http_requests_total{endpoint="/api/v1/orders",method="GET",status="200",track="canary"} 47.0
-orderflow_http_requests_total{endpoint="/api/v1/orders",method="GET",status="500",track="canary-fault"} 14.0
-orderflow_http_requests_total{endpoint="/api/v1/orders",method="GET",status="200",track="canary-fault"} 26.0
+orderflow_http_requests_total{endpoint="/api/v1/orders",method="GET",status="200",track="canary-fault"} 30.0
+orderflow_http_requests_total{endpoint="/api/v1/orders",method="GET",status="500",track="canary-fault"} 10.0
 # HELP orderflow_http_requests_created Total HTTP requests processed by OrderFlow
 # TYPE orderflow_http_requests_created gauge
-orderflow_http_requests_created{endpoint="/api/v1/orders",method="POST",status="201",track="stable"} 1.7956937124074397e+09
-orderflow_http_requests_created{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",status="200",track="stable"} 1.7956937124412115e+09
-orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="200",track="stable"} 1.795693712458235e+09
-orderflow_http_requests_created{endpoint="/healthz",method="GET",status="200",track="canary"} 1.795693712542328e+09
-orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="200",track="canary"} 1.7956937125443292e+09
-orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="500",track="canary-fault"} 1.7956937128282473e+09
-orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="200",track="canary-fault"} 1.7956937128312483e+09
+orderflow_http_requests_created{endpoint="/api/v1/orders",method="POST",status="201",track="stable"} 1.795694278462102e+09
+orderflow_http_requests_created{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",status="200",track="stable"} 1.7956942784959688e+09
+orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="200",track="stable"} 1.7956942785129774e+09
+orderflow_http_requests_created{endpoint="/healthz",method="GET",status="200",track="canary"} 1.7956942785992029e+09
+orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="200",track="canary"} 1.79569427860118e+09
+orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="200",track="canary-fault"} 1.7956942789189556e+09
+orderflow_http_requests_created{endpoint="/api/v1/orders",method="GET",status="500",track="canary-fault"} 1.795694278919955e+09
 # HELP orderflow_http_request_duration_seconds HTTP request latency in seconds
 # TYPE orderflow_http_request_duration_seconds histogram
-orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.005",method="POST",track="stable"} 3.0
+orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.005",method="POST",track="stable"} 2.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.01",method="POST",track="stable"} 5.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.025",method="POST",track="stable"} 5.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.05",method="POST",track="stable"} 5.0
@@ -47,8 +47,8 @@ orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="1.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="2.5",method="POST",track="stable"} 5.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="+Inf",method="POST",track="stable"} 5.0
 orderflow_http_request_duration_seconds_count{endpoint="/api/v1/orders",method="POST",track="stable"} 5.0
-orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="POST",track="stable"} 0.0283635999658145
-orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="0.005",method="PATCH",track="stable"} 3.0
+orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="POST",track="stable"} 0.028507400071248412
+orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="0.005",method="PATCH",track="stable"} 2.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="0.01",method="PATCH",track="stable"} 3.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="0.025",method="PATCH",track="stable"} 3.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="0.05",method="PATCH",track="stable"} 3.0
@@ -59,7 +59,7 @@ orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_i
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="2.5",method="PATCH",track="stable"} 3.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders/{order_id}/status",le="+Inf",method="PATCH",track="stable"} 3.0
 orderflow_http_request_duration_seconds_count{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",track="stable"} 3.0
-orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",track="stable"} 0.014014100015629083
+orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",track="stable"} 0.01452860003337264
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.005",method="GET",track="stable"} 87.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.01",method="GET",track="stable"} 87.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.025",method="GET",track="stable"} 87.0
@@ -71,7 +71,7 @@ orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="1.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="2.5",method="GET",track="stable"} 87.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="+Inf",method="GET",track="stable"} 87.0
 orderflow_http_request_duration_seconds_count{endpoint="/api/v1/orders",method="GET",track="stable"} 87.0
-orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="GET",track="stable"} 0.0649786003632471
+orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="GET",track="stable"} 0.07487370003946126
 orderflow_http_request_duration_seconds_bucket{endpoint="/healthz",le="0.005",method="GET",track="canary"} 27.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/healthz",le="0.01",method="GET",track="canary"} 27.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/healthz",le="0.025",method="GET",track="canary"} 27.0
@@ -83,7 +83,7 @@ orderflow_http_request_duration_seconds_bucket{endpoint="/healthz",le="1.0",meth
 orderflow_http_request_duration_seconds_bucket{endpoint="/healthz",le="2.5",method="GET",track="canary"} 27.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/healthz",le="+Inf",method="GET",track="canary"} 27.0
 orderflow_http_request_duration_seconds_count{endpoint="/healthz",method="GET",track="canary"} 27.0
-orderflow_http_request_duration_seconds_sum{endpoint="/healthz",method="GET",track="canary"} 0.01370169990696013
+orderflow_http_request_duration_seconds_sum{endpoint="/healthz",method="GET",track="canary"} 0.014965700160246342
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.005",method="GET",track="canary"} 47.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.01",method="GET",track="canary"} 47.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.025",method="GET",track="canary"} 47.0
@@ -95,7 +95,7 @@ orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="1.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="2.5",method="GET",track="canary"} 47.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="+Inf",method="GET",track="canary"} 47.0
 orderflow_http_request_duration_seconds_count{endpoint="/api/v1/orders",method="GET",track="canary"} 47.0
-orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="GET",track="canary"} 0.03261099994415417
+orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="GET",track="canary"} 0.03757889987900853
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.005",method="GET",track="canary-fault"} 40.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.01",method="GET",track="canary-fault"} 40.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="0.025",method="GET",track="canary-fault"} 40.0
@@ -107,21 +107,21 @@ orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="1.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="2.5",method="GET",track="canary-fault"} 40.0
 orderflow_http_request_duration_seconds_bucket{endpoint="/api/v1/orders",le="+Inf",method="GET",track="canary-fault"} 40.0
 orderflow_http_request_duration_seconds_count{endpoint="/api/v1/orders",method="GET",track="canary-fault"} 40.0
-orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="GET",track="canary-fault"} 0.019991200300864875
+orderflow_http_request_duration_seconds_sum{endpoint="/api/v1/orders",method="GET",track="canary-fault"} 0.02160899993032217
 # HELP orderflow_http_request_duration_seconds_created HTTP request latency in seconds
 # TYPE orderflow_http_request_duration_seconds_created gauge
-orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="POST",track="stable"} 1.7956937124074397e+09
-orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",track="stable"} 1.7956937124412115e+09
-orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="GET",track="stable"} 1.795693712458235e+09
-orderflow_http_request_duration_seconds_created{endpoint="/healthz",method="GET",track="canary"} 1.795693712542328e+09
-orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="GET",track="canary"} 1.7956937125443292e+09
-orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="GET",track="canary-fault"} 1.7956937128282473e+09
+orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="POST",track="stable"} 1.795694278462102e+09
+orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders/{order_id}/status",method="PATCH",track="stable"} 1.7956942784959688e+09
+orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="GET",track="stable"} 1.7956942785129774e+09
+orderflow_http_request_duration_seconds_created{endpoint="/healthz",method="GET",track="canary"} 1.7956942785992029e+09
+orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="GET",track="canary"} 1.79569427860118e+09
+orderflow_http_request_duration_seconds_created{endpoint="/api/v1/orders",method="GET",track="canary-fault"} 1.7956942789189556e+09
 # HELP orderflow_orders_created_total Total orders created by status and deployment track
 # TYPE orderflow_orders_created_total counter
 orderflow_orders_created_total{status="pending",track="stable"} 5.0
 # HELP orderflow_orders_created_created Total orders created by status and deployment track
 # TYPE orderflow_orders_created_created gauge
-orderflow_orders_created_created{status="pending",track="stable"} 1.7956937124064908e+09
+orderflow_orders_created_created{status="pending",track="stable"} 1.7956942784613276e+09
 # HELP orderflow_active_orders_gauge Current count of persisted orders in the store
 # TYPE orderflow_active_orders_gauge gauge
 orderflow_active_orders_gauge 5.0

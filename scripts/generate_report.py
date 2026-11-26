@@ -372,7 +372,7 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
         topMargin=0.65 * inch,
         bottomMargin=0.65 * inch,
         title="OrderFlow DevOps Automation Platform - Capstone Report",
-        author="DevOps Capstone Engineer",
+        author="Rohit Raj (2301730179)",
     )
 
     styles = getSampleStyleSheet()
@@ -465,7 +465,7 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
     story = []
 
     # Cover Page
-    story.append(Spacer(1, 0.5 * inch))
+    story.append(Spacer(1, 0.35 * inch))
     story.append(Paragraph("DEVOPS CAPSTONE PROJECT REPORT", ParagraphStyle("Eyebrow", parent=body, fontSize=10, textColor=colors.HexColor("#2563EB"), fontName="Helvetica-Bold")))
     story.append(Paragraph("OrderFlow: End-to-End DevOps Automation Platform", title_style))
     story.append(
@@ -476,6 +476,19 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
             subtitle_style,
         )
     )
+
+    author_table = make_table(
+        [
+            ["Submitted By", "Details"],
+            ["Student Name", "Rohit Raj"],
+            ["Roll Number", "2301730179"],
+            ["Email", "2301730179@krmu.edu.in"],
+            ["GitHub Repository", "https://github.com/rohitraj1106/Rohit_Raj_Devops-Capstone_Project.git"],
+        ],
+        [2.0 * inch, 4.9 * inch],
+    )
+    story.append(author_table)
+    story.append(Spacer(1, 0.18 * inch))
 
     meta_table = make_table(
         [
@@ -670,7 +683,7 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
         canvas_obj.saveState()
         canvas_obj.setFont("Helvetica", 8)
         canvas_obj.setFillColor(colors.HexColor("#64748B"))
-        canvas_obj.drawString(0.6 * inch, 0.35 * inch, "OrderFlow DevOps Capstone Platform")
+        canvas_obj.drawString(0.6 * inch, 0.35 * inch, "OrderFlow DevOps Capstone | Rohit Raj (2301730179)")
         canvas_obj.drawRightString(A4[0] - 0.6 * inch, 0.35 * inch, f"Page {canvas_obj.getPageNumber()}")
         canvas_obj.restoreState()
 
