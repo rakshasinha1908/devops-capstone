@@ -1,5 +1,6 @@
-"""Unit and integration tests for OrderFlow API, observability, and security headers."""
+"""Unit and integration tests for OrderFlow API, dashboard UI, concurrency, and security."""
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
 from pathlib import Path
@@ -149,3 +150,100 @@ def test_structured_json_logging_format(tmp_path: Path, capsys) -> None:
     assert parsed["track"] == "blue"
     assert "timestamp" in parsed
     assert logging.getLevelName(parsed["level"]) is not None
+
+
+def test_dashboard_ui_and_content_negotiation(client: TestClient) -> None:
+    ui_resp = client.get("/dashboard")
+    assert ui_resp.status_code == 200
+    assert "text/html" in ui_resp.headers["content-type"]
+    assert "OrderFlow — DevOps Automation Command Center" in ui_resp.text
+
+    browser_root = client.get("/", headers={"Accept": "text/html,application/xhtml+xml"})
+    assert browser_root.status_code == 200
+    assert "OrderFlow — DevOps Automation Command Center" in browser_root.text
+
+    api_root = client.get("/", headers={"Accept": "application/json"})
+    assert api_root.status_code == 200
+    assert api_root.json()["service"] == "orderflow-api"
+
+
+def test_system_status_telemetry_and_chaos_endpoint(client: TestClient) -> None:
+    client.post(
+        "/api/v1/orders",
+        json={"customer_id": "cust-obs", "item_sku": "SKU-PROM", "quantity": 1, "unit_price": 19.0},
+    )
+    status_resp = client.get("/api/v1/system/status")
+    assert status_resp.status_code == 200
+    data = status_resp.json()
+    assert data["total_requests"] >= 1
+    assert data["active_orders"] == 1
+    assert data["error_rate_pct"] == 0.0
+    assert len(data["recent_logs"]) >= 1
+
+    chaos = client.post("/api/v1/system/chaos-check")
+    assert chaos.status_code == 200
+    assert chaos.json()["status"] == "rolled_back"
+
+
+def test_concurrent_order_creation_thread_safety(client: TestClient) -> None:
+    def _post_order(idx: int) -> int:
+        res = client.post(
+            "/api/v1/orders",
+            json={
+                "customer_id": f"cust-conc-{idx}",
+                "item_sku": "SKU-CONC-TEST",
+                "quantity": 1,
+                "unit_price": 10.0,
+            },
+        )
+        return res.status_code
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        statuses = list(pool.map(_post_order, range(24)))
+
+    assert all(code == 201 for code in statuses)
+    assert client.get("/api/v1/orders").json()["count"] == 24
+
+
+def test_sql_injection_resilience(client: TestClient) -> None:
+    payload = {
+        "customer_id": "cust'; DROP TABLE orders; --",
+        "item_sku": "' OR '1'='1",
+        "quantity": 1,
+        "unit_price": 50.0,
+    }
+    resp = client.post("/api/v1/orders", json=payload)
+    assert resp.status_code == 201
+    listed = client.get("/api/v1/orders").json()
+    assert listed["count"] == 1
+    assert listed["items"][0]["customer_id"] == payload["customer_id"]
+
+
+def test_fault_injection_triggers_500_errors(tmp_path: Path) -> None:
+    fault_app = create_app(
+        Settings(
+            app_name="orderflow-api",
+            app_version="1.2.1-fault",
+            deployment_track="canary-fault",
+            environment="test",
+            db_path=str(tmp_path / "fault.db"),
+            simulate_error_rate=1.0,
+        )
+    )
+    with TestClient(fault_app) as tc:
+        err_resp = tc.get("/api/v1/orders")
+        assert err_resp.status_code == 500
+        status_data = tc.get("/api/v1/system/status").json()
+        assert status_data["error_requests"] >= 1
+        assert status_data["error_rate_pct"] > 0.0
+
+
+def test_invalid_status_transition_and_missing_order_404(client: TestClient) -> None:
+    bad_status = client.patch("/api/v1/orders/ord-doesnotexist/status", json={"status": "invalid"})
+    assert bad_status.status_code == 422
+
+    missing_patch = client.patch("/api/v1/orders/ord-doesnotexist/status", json={"status": "shipped"})
+    assert missing_patch.status_code == 404
+
+    missing_delete = client.delete("/api/v1/orders/ord-doesnotexist")
+    assert missing_delete.status_code == 404

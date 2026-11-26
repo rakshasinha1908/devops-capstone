@@ -1,5 +1,6 @@
 """Structured JSON logging utilities for centralized log aggregation (Loki/ELK)."""
 
+from collections import deque
 from datetime import datetime, timezone
 import json
 import logging
@@ -7,6 +8,17 @@ import sys
 from typing import Any
 
 from app.config import Settings
+
+
+class MemoryLogHandler(logging.Handler):
+    """Stores recent formatted JSON logs in an in-memory ring buffer for live UI telemetry."""
+
+    def __init__(self, maxlen: int = 100) -> None:
+        super().__init__()
+        self.records: deque[str] = deque(maxlen=maxlen)
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(self.format(record))
 
 
 class JsonLogFormatter(logging.Formatter):
@@ -46,14 +58,19 @@ class JsonLogFormatter(logging.Formatter):
         return json.dumps(payload, default=str)
 
 
-def configure_logging(settings: Settings) -> logging.Logger:
-    """Configure service logger to emit structured JSON to stdout."""
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(JsonLogFormatter(settings))
+def configure_logging(settings: Settings) -> tuple[logging.Logger, MemoryLogHandler]:
+    """Configure service logger to emit structured JSON to stdout and an in-memory ring buffer."""
+    formatter = JsonLogFormatter(settings)
+    stream_handler = logging.StreamHandler(sys.stdout)
+    stream_handler.setFormatter(formatter)
+
+    memory_handler = MemoryLogHandler(maxlen=100)
+    memory_handler.setFormatter(formatter)
 
     logger = logging.getLogger(f"orderflow.{settings.deployment_track}")
     logger.handlers.clear()
-    logger.addHandler(handler)
+    logger.addHandler(stream_handler)
+    logger.addHandler(memory_handler)
     logger.setLevel(getattr(logging, settings.log_level.upper(), logging.INFO))
     logger.propagate = False
-    return logger
+    return logger, memory_handler

@@ -1,60 +1,71 @@
 {
-  "count": 5,
+  "count": 6,
   "items": [
     {
-      "id": "ord-4863efb76187",
+      "id": "ord-6e202ad0d4f1",
+      "customer_id": "cust-106",
+      "item_sku": "SKU-LOKI-LOG",
+      "quantity": 2,
+      "unit_price": 64.0,
+      "total_amount": 128.0,
+      "status": "pending",
+      "created_at": "2026-11-26T12:14:02.019889+00:00",
+      "updated_at": "2026-11-26T12:14:02.019889+00:00"
+    },
+    {
+      "id": "ord-8bf9cb5b770b",
       "customer_id": "cust-105",
       "item_sku": "SKU-ARGO-CD",
       "quantity": 5,
       "unit_price": 35.0,
       "total_amount": 175.0,
       "status": "pending",
-      "created_at": "2026-11-26T11:57:58.484490+00:00",
-      "updated_at": "2026-11-26T11:57:58.484490+00:00"
+      "created_at": "2026-11-26T12:14:02.012704+00:00",
+      "updated_at": "2026-11-26T12:14:02.012704+00:00"
     },
     {
-      "id": "ord-b316b60bb7cd",
+      "id": "ord-a7b857ef7ead",
       "customer_id": "cust-104",
       "item_sku": "SKU-VAULT-KMS",
       "quantity": 3,
       "unit_price": 89.0,
       "total_amount": 267.0,
       "status": "pending",
-      "created_at": "2026-11-26T11:57:58.478125+00:00",
-      "updated_at": "2026-11-26T11:57:58.478125+00:00"
+      "created_at": "2026-11-26T12:14:02.005188+00:00",
+      "updated_at": "2026-11-26T12:14:02.005188+00:00"
     },
     {
-      "id": "ord-7d86cccf503a",
+      "id": "ord-35e04a112847",
       "customer_id": "cust-103",
       "item_sku": "SKU-PROM-STACK",
       "quantity": 1,
       "unit_price": 299.99,
       "total_amount": 299.99,
       "status": "pending",
-      "created_at": "2026-11-26T11:57:58.470775+00:00",
-      "updated_at": "2026-11-26T11:57:58.470775+00:00"
+      "created_at": "2026-11-26T12:14:01.996190+00:00",
+      "updated_at": "2026-11-26T12:14:01.996190+00:00"
     },
     {
-      "id": "ord-2af1fc4b8e13",
+      "id": "ord-b38306811c1e",
       "customer_id": "cust-102",
       "item_sku": "SKU-INGRESS-GW",
       "quantity": 4,
       "unit_price": 45.5,
       "total_amount": 182.0,
       "status": "confirmed",
-      "created_at": "2026-11-26T11:57:58.464102+00:00",
-      "updated_at": "2026-11-26T11:57:58.504969+00:00"
+      "created_at": "2026-11-26T12:14:01.989190+00:00",
+      "updated_at": "2026-11-26T12:14:02.037636+00:00"
     },
     {
-      "id": "ord-a11cfa7e8411",
+      "id": "ord-eb2d2324c57a",
       "customer_id": "cust-101",
-      "item_sku": "SKU-CLUSTER-01",
+      "item_sku": "SKU-EKS-CLUSTER",
       "quantity": 2,
       "unit_price": 120.0,
       "total_amount": 240.0,
       "status": "shipped",
-      "created_at": "2026-11-26T11:57:58.455706+00:00",
-      "updated_at": "2026-11-26T11:57:58.497967+00:00"
+      "created_at": "2026-11-26T12:14:01.979164+00:00",
+      "updated_at": "2026-11-26T12:14:02.030636+00:00"
     }
   ]
 }

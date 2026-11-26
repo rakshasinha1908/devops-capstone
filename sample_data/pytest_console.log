@@ -5,14 +5,20 @@ rootdir: D:\Devops capstone
 configfile: pyproject.toml
 testpaths: app/tests
 plugins: anyio-4.16.0, langsmith-0.15.0, platformdirs-4.14.7
-collecting ... collected 6 items
+collecting ... collected 12 items
 
-app/tests/test_api.py::test_root_and_probes PASSED                       [ 16%]
-app/tests/test_api.py::test_security_and_deployment_headers PASSED       [ 33%]
-app/tests/test_api.py::test_order_crud_lifecycle PASSED                  [ 50%]
-app/tests/test_api.py::test_validation_rejects_invalid_order PASSED      [ 66%]
-app/tests/test_api.py::test_prometheus_metrics_exposed PASSED            [ 83%]
-app/tests/test_api.py::test_structured_json_logging_format PASSED        [100%]
+app/tests/test_api.py::test_root_and_probes PASSED                       [  8%]
+app/tests/test_api.py::test_security_and_deployment_headers PASSED       [ 16%]
+app/tests/test_api.py::test_order_crud_lifecycle PASSED                  [ 25%]
+app/tests/test_api.py::test_validation_rejects_invalid_order PASSED      [ 33%]
+app/tests/test_api.py::test_prometheus_metrics_exposed PASSED            [ 41%]
+app/tests/test_api.py::test_structured_json_logging_format PASSED        [ 50%]
+app/tests/test_api.py::test_dashboard_ui_and_content_negotiation PASSED  [ 58%]
+app/tests/test_api.py::test_system_status_telemetry_and_chaos_endpoint PASSED [ 66%]
+app/tests/test_api.py::test_concurrent_order_creation_thread_safety PASSED [ 75%]
+app/tests/test_api.py::test_sql_injection_resilience PASSED              [ 83%]
+app/tests/test_api.py::test_fault_injection_triggers_500_errors PASSED   [ 91%]
+app/tests/test_api.py::test_invalid_status_transition_and_missing_order_404 PASSED [100%]
 
 ---- generated xml file: D:\Devops capstone\sample_data\pytest_results.xml ----
-============================== 6 passed in 0.75s ==============================
+============================= 12 passed in 1.19s ==============================

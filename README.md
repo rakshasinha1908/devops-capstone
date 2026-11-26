@@ -13,8 +13,8 @@
 
 | Domain | Implementation | Key Files |
 | --- | --- | --- |
-| **Application** | FastAPI microservice with `/healthz`, `/readyz`, `/metrics`, CRUD API, security headers, and JSON logging | [`app/main.py`](app/main.py), [`app/storage.py`](app/storage.py) |
-| **Testing & Quality** | `pytest` unit/integration suite + `flake8` linting + verification harness | [`app/tests/test_api.py`](app/tests/test_api.py), [`scripts/verify_and_capture.py`](scripts/verify_and_capture.py) |
+| **Application** | FastAPI microservice with interactive DevOps Command Center UI (`/dashboard`), `/healthz`, `/readyz`, `/metrics`, CRUD API, security headers, and JSON logging | [`app/main.py`](app/main.py), [`app/dashboard.py`](app/dashboard.py), [`app/storage.py`](app/storage.py) |
+| **Testing & Quality** | 12-test `pytest` suite (concurrency, SQLi, chaos, UI, CRUD) + `flake8` + AST/Docker security audit + 1,400-req benchmark | [`app/tests/test_api.py`](app/tests/test_api.py), [`scripts/verify_and_capture.py`](scripts/verify_and_capture.py) |
 | **Containerization** | Multi-stage hardened `Dockerfile` (UID `10001`, non-root) + local Compose stack with NGINX Canary router | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml) |
 | **CI/CD Pipeline** | 6-stage GitHub Actions DevSecOps workflow + declarative `Jenkinsfile` | [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), [`Jenkinsfile`](Jenkinsfile) |
 | **Infrastructure as Code** | Modular Terraform (VPC, KMS-encrypted EKS, immutable ECR) + Ansible node hardening & DR backup | [`infra/terraform/main.tf`](infra/terraform/main.tf), [`infra/ansible/playbooks/bootstrap-k8s-node.yml`](infra/ansible/playbooks/bootstrap-k8s-node.yml) |
@@ -81,10 +81,12 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Verify endpoints:
-- `GET http://127.0.0.1:8000/` — Service version & deployment track metadata
+- `GET http://127.0.0.1:8000/dashboard` (or `/` in a browser) — Interactive OrderFlow DevOps Command Center UI
+- `GET http://127.0.0.1:8000/docs` — Interactive Swagger API Docs
 - `GET http://127.0.0.1:8000/healthz` — Liveness probe
 - `GET http://127.0.0.1:8000/readyz` — Database readiness probe
 - `GET http://127.0.0.1:8000/metrics` — Prometheus exposition metrics
+- `GET http://127.0.0.1:8000/api/v1/system/status` — Live latency, error rate, and JSON log stream
 - `POST http://127.0.0.1:8000/api/v1/orders` — Create an order
 
 ### 2. Run Full Local Stack (Docker Compose + Observability)

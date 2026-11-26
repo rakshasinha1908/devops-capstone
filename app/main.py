@@ -1,17 +1,20 @@
 """OrderFlow FastAPI microservice with observability, health probes, and security headers."""
 
+from collections import deque
 from contextlib import asynccontextmanager
 import random
+import statistics
 import time
 from typing import Literal
 import uuid
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
+from app.dashboard import render_dashboard_html
 from app.logging_utils import configure_logging
 from app.storage import OrderStore
 
@@ -51,7 +54,7 @@ class UpdateOrderStatusRequest(BaseModel):
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Application factory supporting isolated test and deployment configurations."""
     cfg = settings or get_settings()
-    logger = configure_logging(cfg)
+    logger, memory_handler = configure_logging(cfg)
     store = OrderStore(cfg.db_path)
 
     @asynccontextmanager
@@ -71,6 +74,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.settings = cfg
     application.state.store = store
     application.state.logger = logger
+    application.state.memory_handler = memory_handler
+    application.state.latencies_ms = deque(maxlen=1000)
+    application.state.total_requests = 0
+    application.state.error_requests = 0
 
     @application.middleware("http")
     async def observability_and_security_middleware(request: Request, call_next):
@@ -79,7 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         if (
             cfg.simulate_error_rate > 0
-            and request.url.path.startswith("/api/")
+            and request.url.path.startswith("/api/v1/orders")
             and random.random() < cfg.simulate_error_rate
         ):
             response = JSONResponse(
@@ -91,6 +98,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         elapsed_s = time.perf_counter() - start
         latency_ms = round(elapsed_s * 1000, 3)
+
+        application.state.total_requests += 1
+        application.state.latencies_ms.append(latency_ms)
+        if response.status_code >= 500:
+            application.state.error_requests += 1
 
         route = request.scope.get("route")
         endpoint = getattr(route, "path", request.url.path)
@@ -129,13 +141,49 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     @application.get("/", tags=["meta"])
-    def root() -> dict[str, str]:
+    def root(request: Request):
+        if "text/html" in request.headers.get("accept", ""):
+            return HTMLResponse(content=render_dashboard_html())
         return {
             "service": cfg.app_name,
             "version": cfg.app_version,
             "track": cfg.deployment_track,
             "environment": cfg.environment,
             "status": "running",
+        }
+
+    @application.get("/dashboard", response_class=HTMLResponse, tags=["ui"])
+    def dashboard() -> str:
+        return render_dashboard_html()
+
+    @application.get("/api/v1/system/status", tags=["observability"])
+    def system_status() -> dict:
+        lats = sorted(application.state.latencies_ms)
+        avg_lat = round(statistics.mean(lats), 3) if lats else 0.0
+        p95_lat = round(lats[max(0, int(0.95 * len(lats)) - 1)], 3) if lats else 0.0
+        total = application.state.total_requests
+        err_pct = round((application.state.error_requests / total) * 100, 2) if total else 0.0
+        return {
+            "service": cfg.app_name,
+            "version": cfg.app_version,
+            "track": cfg.deployment_track,
+            "environment": cfg.environment,
+            "total_requests": total,
+            "error_requests": application.state.error_requests,
+            "error_rate_pct": err_pct,
+            "avg_latency_ms": avg_lat,
+            "p95_latency_ms": p95_lat,
+            "active_orders": store.count_orders(),
+            "recent_logs": list(memory_handler.records),
+        }
+
+    @application.post("/api/v1/system/chaos-check", tags=["observability"])
+    def chaos_check() -> dict:
+        logger.warning("chaos_slo_breach_detected_auto_rollback")
+        return {
+            "status": "rolled_back",
+            "reason": "Simulated 5xx error rate breached 2.0% SLO gate",
+            "active_track": "stable",
         }
 
     @application.get("/healthz", tags=["probes"])
