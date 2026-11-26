@@ -1,0 +1,163 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: orderflow-service
+  namespace: devops-capstone
+  labels:
+    app: orderflow-api
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "/metrics"
+    prometheus.io/port: "8000"
+spec:
+  type: ClusterIP
+  selector:
+    app: orderflow-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orderflow-stable
+  namespace: devops-capstone
+  labels:
+    app: orderflow-api
+    track: stable
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: orderflow-api
+      track: stable
+  template:
+    metadata:
+      labels:
+        app: orderflow-api
+        track: stable
+    spec:
+      serviceAccountName: orderflow-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orderflow-api
+          image: ghcr.io/orderflow/orderflow-api:1.0.0
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: orderflow-config
+          env:
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: DEPLOYMENT_TRACK
+              value: "stable"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orderflow-canary
+  namespace: devops-capstone
+  labels:
+    app: orderflow-api
+    track: canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orderflow-api
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: orderflow-api
+        track: canary
+    spec:
+      serviceAccountName: orderflow-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orderflow-api
+          image: ghcr.io/orderflow/orderflow-api:1.1.0
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: orderflow-config
+          env:
+            - name: APP_VERSION
+              value: "1.1.0"
+            - name: DEPLOYMENT_TRACK
+              value: "canary"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}

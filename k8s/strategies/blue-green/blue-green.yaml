@@ -1,0 +1,131 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: orderflow-active
+  namespace: devops-capstone
+  labels:
+    app: orderflow-api
+spec:
+  type: ClusterIP
+  selector:
+    app: orderflow-api
+    slot: blue
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orderflow-preview
+  namespace: devops-capstone
+  labels:
+    app: orderflow-api
+spec:
+  type: ClusterIP
+  selector:
+    app: orderflow-api
+    slot: green
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orderflow-blue
+  namespace: devops-capstone
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orderflow-api
+      slot: blue
+  template:
+    metadata:
+      labels:
+        app: orderflow-api
+        slot: blue
+    spec:
+      serviceAccountName: orderflow-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orderflow-api
+          image: ghcr.io/orderflow/orderflow-api:1.0.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "1.0.0"
+            - name: DEPLOYMENT_TRACK
+              value: "blue"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orderflow-green
+  namespace: devops-capstone
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orderflow-api
+      slot: green
+  template:
+    metadata:
+      labels:
+        app: orderflow-api
+        slot: green
+    spec:
+      serviceAccountName: orderflow-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orderflow-api
+          image: ghcr.io/orderflow/orderflow-api:1.1.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "1.1.0"
+            - name: DEPLOYMENT_TRACK
+              value: "green"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orderflow-config
+  namespace: devops-capstone
+data:
+  APP_NAME: "orderflow-api"
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  ORDERFLOW_DB_PATH: "/tmp/orderflow.db"

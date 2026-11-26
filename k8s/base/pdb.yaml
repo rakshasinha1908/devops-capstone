@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orderflow-pdb
+  namespace: devops-capstone
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: orderflow-api

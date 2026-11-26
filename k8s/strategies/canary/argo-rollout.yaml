@@ -1,0 +1,93 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: orderflow-slo-gate
+  namespace: devops-capstone
+spec:
+  metrics:
+    - name: error-rate
+      interval: 30s
+      successCondition: result[0] <= 0.02
+      failureLimit: 2
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring.svc.cluster.local:9090
+          query: |
+            sum(rate(orderflow_http_requests_total{status=~"5..",track="canary"}[2m]))
+            /
+            clamp_min(sum(rate(orderflow_http_requests_total{track="canary"}[2m])), 1)
+    - name: p95-latency-seconds
+      interval: 30s
+      successCondition: result[0] <= 0.35
+      failureLimit: 2
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring.svc.cluster.local:9090
+          query: |
+            histogram_quantile(
+              0.95,
+              sum(rate(orderflow_http_request_duration_seconds_bucket{track="canary"}[2m])) by (le)
+            )
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: orderflow-rollout
+  namespace: devops-capstone
+spec:
+  replicas: 4
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: orderflow-api
+  template:
+    metadata:
+      labels:
+        app: orderflow-api
+    spec:
+      serviceAccountName: orderflow-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: orderflow-api
+          image: ghcr.io/orderflow/orderflow-api:1.1.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+  strategy:
+    canary:
+      canaryService: orderflow-canary-svc
+      stableService: orderflow-stable-svc
+      analysis:
+        templates:
+          - templateName: orderflow-slo-gate
+        startingStep: 1
+      steps:
+        - setWeight: 10
+        - pause: { duration: 1m }
+        - setWeight: 25
+        - pause: { duration: 2m }
+        - setWeight: 50
+        - pause: { duration: 2m }
+        - setWeight: 100
