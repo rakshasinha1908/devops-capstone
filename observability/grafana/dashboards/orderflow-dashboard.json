@@ -1,0 +1,54 @@
+{
+  "title": "OrderFlow DevOps Platform Observability",
+  "uid": "orderflow-capstone",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request Rate by Deployment Track (RPS)",
+      "targets": [
+        {
+          "expr": "sum(rate(orderflow_http_requests_total[1m])) by (track)",
+          "legendFormat": "{{track}}"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "p95 Latency (seconds) by Track",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(orderflow_http_request_duration_seconds_bucket[1m])) by (le, track))",
+          "legendFormat": "{{track}} p95"
+        }
+      ],
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "5xx Error Rate (%)",
+      "targets": [
+        {
+          "expr": "100 * sum(rate(orderflow_http_requests_total{status=~\"5..\"}[5m])) / clamp_min(sum(rate(orderflow_http_requests_total[5m])), 1)"
+        }
+      ],
+      "gridPos": { "x": 0, "y": 8, "w": 8, "h": 6 }
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "Structured JSON Application Logs (Loki)",
+      "targets": [
+        {
+          "expr": "{service=\"orderflow-api\"} | json"
+        }
+      ],
+      "gridPos": { "x": 8, "y": 8, "w": 16, "h": 8 }
+    }
+  ]
+}
