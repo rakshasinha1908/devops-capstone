@@ -1,0 +1,208 @@
+{
+  "flake8_returncode": 0,
+  "flake8_output": "0 issues found",
+  "pytest_returncode": 0,
+  "pytest_output": "============================= test session starts =============================\nplatform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\ncachedir: .pytest_cache\nrootdir: D:\\Devops capstone\nconfigfile: pyproject.toml\ntestpaths: app/tests\nplugins: anyio-4.16.0, langsmith-0.15.0, platformdirs-4.14.7\ncollecting ... collected 6 items\n\napp/tests/test_api.py::test_root_and_probes PASSED                       [ 16%]\napp/tests/test_api.py::test_security_and_deployment_headers PASSED       [ 33%]\napp/tests/test_api.py::test_order_crud_lifecycle PASSED                  [ 50%]\napp/tests/test_api.py::test_validation_rejects_invalid_order PASSED      [ 66%]\napp/tests/test_api.py::test_prometheus_metrics_exposed PASSED            [ 83%]\napp/tests/test_api.py::test_structured_json_logging_format PASSED        [100%]\n\n---- generated xml file: D:\\Devops capstone\\sample_data\\pytest_results.xml ----\n============================== 6 passed in 0.72s ==============================",
+  "yaml_json_validated": [
+    {
+      "file": ".github/workflows/ci-cd.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "docker-compose.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "infra/ansible/playbooks/bootstrap-k8s-node.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "infra/ansible/playbooks/deploy-observability.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/configmap.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/hpa.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/ingress.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/namespace.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/networkpolicy.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/pdb.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/rbac.yaml",
+      "documents": 3,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/base/secret.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/strategies/blue-green/blue-green.yaml",
+      "documents": 4,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/strategies/canary/argo-rollout.yaml",
+      "documents": 2,
+      "status": "VALID"
+    },
+    {
+      "file": "k8s/strategies/canary/canary-deployments.yaml",
+      "documents": 3,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/grafana/provisioning/dashboards/dashboards.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/grafana/provisioning/datasources/datasources.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/loki/loki-config.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/prometheus/alert_rules.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/prometheus/prometheus.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/promtail/promtail-config.yml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "security/bandit.yaml",
+      "documents": 1,
+      "status": "VALID"
+    },
+    {
+      "file": "observability/grafana/dashboards/orderflow-dashboard.json",
+      "documents": 1,
+      "status": "VALID"
+    }
+  ],
+  "k8s_security_checks": [
+    {
+      "resource": "Deployment/orderflow-blue",
+      "runAsNonRoot": true,
+      "readOnlyRootFilesystem": true,
+      "allowPrivilegeEscalation": false,
+      "capabilitiesDroppedAll": true
+    },
+    {
+      "resource": "Deployment/orderflow-green",
+      "runAsNonRoot": true,
+      "readOnlyRootFilesystem": true,
+      "allowPrivilegeEscalation": false,
+      "capabilitiesDroppedAll": true
+    },
+    {
+      "resource": "Rollout/orderflow-rollout",
+      "runAsNonRoot": true,
+      "readOnlyRootFilesystem": true,
+      "allowPrivilegeEscalation": false,
+      "capabilitiesDroppedAll": true
+    },
+    {
+      "resource": "Deployment/orderflow-stable",
+      "runAsNonRoot": true,
+      "readOnlyRootFilesystem": true,
+      "allowPrivilegeEscalation": false,
+      "capabilitiesDroppedAll": true
+    },
+    {
+      "resource": "Deployment/orderflow-canary",
+      "runAsNonRoot": true,
+      "readOnlyRootFilesystem": true,
+      "allowPrivilegeEscalation": false,
+      "capabilitiesDroppedAll": true
+    }
+  ],
+  "canary_telemetry": [
+    {
+      "stage": "Canary 10%",
+      "canary_weight_pct": 10,
+      "requests": 40,
+      "error_rate_pct": 0.0,
+      "p95_latency_ms": 3.023,
+      "avg_latency_ms": 2.327,
+      "slo_decision": "PASS -> PROMOTE"
+    },
+    {
+      "stage": "Canary 25%",
+      "canary_weight_pct": 25,
+      "requests": 40,
+      "error_rate_pct": 0.0,
+      "p95_latency_ms": 3.956,
+      "avg_latency_ms": 2.433,
+      "slo_decision": "PASS -> PROMOTE"
+    },
+    {
+      "stage": "Canary 50%",
+      "canary_weight_pct": 50,
+      "requests": 40,
+      "error_rate_pct": 0.0,
+      "p95_latency_ms": 3.366,
+      "avg_latency_ms": 2.367,
+      "slo_decision": "PASS -> PROMOTE"
+    },
+    {
+      "stage": "Canary 100%",
+      "canary_weight_pct": 100,
+      "requests": 40,
+      "error_rate_pct": 0.0,
+      "p95_latency_ms": 3.049,
+      "avg_latency_ms": 2.156,
+      "slo_decision": "PASS -> PROMOTE"
+    },
+    {
+      "stage": "Faulty Canary 10% (Chaos)",
+      "canary_weight_pct": 10,
+      "requests": 40,
+      "error_rate_pct": 35.0,
+      "p95_latency_ms": 3.094,
+      "avg_latency_ms": 2.161,
+      "slo_decision": "FAIL -> AUTO ROLLBACK"
+    }
+  ],
+  "seeded_orders_count": 5
+}

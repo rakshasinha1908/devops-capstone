@@ -1,0 +1,18 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\user\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Devops capstone
+configfile: pyproject.toml
+testpaths: app/tests
+plugins: anyio-4.16.0, langsmith-0.15.0, platformdirs-4.14.7
+collecting ... collected 6 items
+
+app/tests/test_api.py::test_root_and_probes PASSED                       [ 16%]
+app/tests/test_api.py::test_security_and_deployment_headers PASSED       [ 33%]
+app/tests/test_api.py::test_order_crud_lifecycle PASSED                  [ 50%]
+app/tests/test_api.py::test_validation_rejects_invalid_order PASSED      [ 66%]
+app/tests/test_api.py::test_prometheus_metrics_exposed PASSED            [ 83%]
+app/tests/test_api.py::test_structured_json_logging_format PASSED        [100%]
+
+---- generated xml file: D:\Devops capstone\sample_data\pytest_results.xml ----
+============================== 6 passed in 0.72s ==============================
