@@ -1,9 +1,9 @@
 # OrderFlow — End-to-End DevOps Automation Platform (Capstone)
 
-- **Student Name:** Rohit Raj
+- **Student Name:** Raksha Sinha
 - **Roll No.:** `2301730179`
 - **Email:** `2301730179@krmu.edu.in`
-- **GitHub Repository:** https://github.com/rohitraj1106/Rohit_Raj_Devops-Capstone_Project.git
+- **GitHub Repository:** https://github.com/rakshasinha1908/Raksha_Sinha_Devops-Capstone_Project.git
 
 **OrderFlow** is a production-ready, end-to-end DevOps automation platform built around a cloud-native Order & Inventory microservice (`FastAPI` + `SQLite` + `Prometheus` + `Structured JSON Logging`). It automates the complete software delivery lifecycle—from code commit to progressive production deployment—with security, observability, infrastructure-as-code, and automated recoverability built in.
 

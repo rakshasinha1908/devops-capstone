@@ -188,7 +188,7 @@ def render_dashboard_html() -> str:
     <header>
       <div class="brand">
         <h1>OrderFlow — DevOps Automation Command Center</h1>
-        <p>Rohit Raj &bull; Roll No: 2301730179 &bull; 2301730179@krmu.edu.in</p>
+        <p>Raksha Sinha &bull; Roll No: 2301730179 &bull; 2301730179@krmu.edu.in</p>
       </div>
       <div class="badges">
         <span id="healthBadge" class="badge ok">● Healthy (/readyz)</span>
@@ -228,7 +228,7 @@ def render_dashboard_html() -> str:
         </div>
         <form id="orderForm" onsubmit="createOrder(event)">
           <div class="form-row">
-            <input id="custId" value="cust-rohit-101" placeholder="Customer ID" required />
+            <input id="custId" value="cust-raksha-101" placeholder="Customer ID" required />
             <input id="itemSku" value="SKU-EKS-CLUSTER" placeholder="Item SKU" required />
             <input id="qty" type="number" min="1" value="2" placeholder="Qty" required />
             <input id="price" type="number" step="0.01" min="0.01"

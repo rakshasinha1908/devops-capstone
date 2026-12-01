@@ -335,7 +335,7 @@ def generate_command_center_preview(summary: dict, sample_orders: dict, sample_l
     # Header card
     ax.add_patch(patches.FancyBboxPatch((0.02, 0.85), 0.96, 0.12, boxstyle="round,pad=0.004,rounding_size=0.015", facecolor="#111827", edgecolor="#263248", lw=1.2))
     ax.text(0.04, 0.935, "OrderFlow — DevOps Automation Command Center (/dashboard)", fontsize=11.5, fontweight="bold", color="#F8FAFC", va="center")
-    ax.text(0.04, 0.885, "Rohit Raj  |  Roll No: 2301730179  |  2301730179@krmu.edu.in", fontsize=8.2, color="#94A3B8", va="center")
+    ax.text(0.04, 0.885, "Raksha Sinha  |  Roll No: 2301730179  |  2301730179@krmu.edu.in", fontsize=8.2, color="#94A3B8", va="center")
     for bx, txt, col, fc in (
         (0.66, "Healthy (/readyz)", "#34D399", "#064E3B"),
         (0.79, "Track: stable v1.0", "#60A5FA", "#1E3A8A"),
@@ -456,7 +456,7 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
         topMargin=0.65 * inch,
         bottomMargin=0.65 * inch,
         title="OrderFlow DevOps Automation Platform - Capstone Report",
-        author="Rohit Raj (2301730179)",
+        author="Raksha Sinha (2301730179)",
     )
 
     styles = getSampleStyleSheet()
@@ -564,10 +564,10 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
     author_table = make_table(
         [
             ["Submitted By", "Details"],
-            ["Student Name", "Rohit Raj"],
+            ["Student Name", "Raksha Sinha"],
             ["Roll Number", "2301730179"],
             ["Email", "2301730179@krmu.edu.in"],
-            ["GitHub Repository", "https://github.com/rohitraj1106/Rohit_Raj_Devops-Capstone_Project.git"],
+            ["GitHub Repository", "https://github.com/rakshasinha1908/Raksha_Sinha_Devops-Capstone_Project.git"],
         ],
         [2.0 * inch, 4.9 * inch],
     )
@@ -796,7 +796,7 @@ def build_pdf(summary: dict, git_log: str, sample_logs: list[str], metrics_excer
         canvas_obj.saveState()
         canvas_obj.setFont("Helvetica", 8)
         canvas_obj.setFillColor(colors.HexColor("#64748B"))
-        canvas_obj.drawString(0.6 * inch, 0.35 * inch, "OrderFlow DevOps Capstone | Rohit Raj (2301730179)")
+        canvas_obj.drawString(0.6 * inch, 0.35 * inch, "OrderFlow DevOps Capstone | Raksha Sinha (2301730179)")
         canvas_obj.drawRightString(A4[0] - 0.6 * inch, 0.35 * inch, f"Page {canvas_obj.getPageNumber()}")
         canvas_obj.restoreState()
 
